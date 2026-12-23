@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">True Gallery</string>
+    <string name="tab_photos">Photos</string>
+    <string name="tab_folders">Folders</string>
+    <string name="tab_people">People</string>
+    <string name="tab_search">Search</string>
+    <string name="back">Back</string>
+    <string name="close">Close</string>
+    <string name="cancel">Cancel</string>
+    <string name="save">Save</string>
+    <string name="share">Share</string>
+    <string name="delete">Delete</string>
+    <string name="info">Details</string>
+    <string name="more">More options</string>
+    <string name="selected">%d selected</string>
+    <string name="today">Today</string>
+    <string name="yesterday">Yesterday</string>
+    <string name="no_app_to_share">No app can open this</string>
+    <string name="permission_title">Your photos, only on your phone</string>
+    <string name="permission_body">True Gallery needs access to your photos to show them. It has no internet permission, so it cannot upload anything.</string>
+    <string name="permission_button">Allow access</string>
+    <string name="permission_settings">Open settings</string>
+    <string name="permission_denied">Access is turned off. Open settings and allow Photos.</string>
+    <string name="partial_body">You allowed only some photos.</string>
+    <string name="partial_button">Change</string>
+    <string name="empty_photos">No photos yet. Pictures you take will appear here.</string>
+    <string name="people_intro_title">Group photos by person</string>
+    <string name="people_intro_body">The app will look for faces in your photos and group the same person together, so you can give them a name. Face data stays on this phone, and you can delete it at any time.</string>
+    <string name="people_intro_button">Turn on</string>
+    <string name="people_empty">No repeated faces found yet. A person appears here once they are in at least two photos.</string>
+    <string name="people_scanning">Looking for faces. People will appear here as they are found.</string>
+    <string name="scanning">Scanning photos: %1$d of %2$d</string>
+    <string name="add_name">Add a name</string>
+    <string name="edit_name">Edit name</string>
+    <string name="name_hint">Name</string>
+    <string name="same_person">Already have this person?</string>
+    <string name="merge">Same person as…</string>
+    <string name="merge_title">Who is this the same as?</string>
+    <string name="merge_confirm">Combine these two people? This cannot be undone.</string>
+    <string name="merge_yes">Combine</string>
+    <string name="not_person">Not this person</string>
+    <string name="hide_person">Hide</string>
+    <string name="unhide_person">Show again</string>
+    <string name="show_hidden">Show hidden people</string>
+    <string name="hide_hidden">Leave out hidden people</string>
+    <string name="delete_faces">Delete all face data</string>
+    <string name="delete_faces_body">This removes every name and face group from this phone and turns grouping off. Your photos are not deleted. This cannot be undone.</string>
+    <string name="people_in_photo">People in this photo</string>
+    <string name="search_hint">Dog, document, red car…</string>
+    <string name="search_clear">Clear search</string>
+    <string name="search_browse">Found in your photos</string>
+    <string name="search_none">No photos found for this. Try a simpler word.</string>
+    <string name="search_unknown">I do not know the word “%s” yet. Try another word, or type it in English.</string>
+    <string name="search_partly">Left out: %s</string>
+    <string name="search_preparing">Search gets ready as your photos are scanned.</string>
+    <string name="search_failed">Search could not run. Please try again.</string>
+    <plurals name="photo_count">
+        <item quantity="one">%d photo</item>
+        <item quantity="other">%d photos</item>
+    </plurals>
+</resources>
