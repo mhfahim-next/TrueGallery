@@ -45,7 +45,7 @@ import com.truegallery.app.data.Photo
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PhotosScreen(vm: GalleryViewModel, outer: PaddingValues, onAskAccess: () -> Unit, onOpen: (Photo) -> Unit) {
+fun PhotosScreen(vm: GalleryViewModel, outer: PaddingValues, onAskAccess: () -> Unit, onOpen: (Photo, GridHandle) -> Unit) {
     val photos by vm.photos.collectAsStateWithLifecycle()
     val access by vm.access.collectAsStateWithLifecycle()
     GridScreen(vm, photos, stringResource(R.string.app_name), outer, onOpen, header = if (access != Access.Partial) null else {
@@ -74,13 +74,13 @@ fun GridScreen(
     photos: List<Photo>?,
     title: String,
     outer: PaddingValues,
-    onOpen: (Photo) -> Unit,
+    onOpen: (Photo, GridHandle) -> Unit,
     onBack: (() -> Unit)? = null,
     header: (@Composable () -> Unit)? = null,
 ) {
     val columns by vm.columns.collectAsStateWithLifecycle()
     var selected by remember { mutableStateOf(emptySet<Long>()) }
-    BackHandler(selected.isNotEmpty()) { selected = emptySet() }
+    BackHandler(selected.isNotEmpty() && LocalInFront.current) { selected = emptySet() }
     Scaffold(
         topBar = {
             if (selected.isNotEmpty()) SelectionBar(photos.orEmpty(), selected, { selected = it })

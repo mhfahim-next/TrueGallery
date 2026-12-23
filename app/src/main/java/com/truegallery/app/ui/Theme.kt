@@ -1,13 +1,18 @@
 package com.truegallery.app.ui
 
+import android.os.Build
+import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.dynamicDarkColorScheme
+import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 
-// Near-neutral surfaces so the photos carry the colour; green only marks what can be acted on.
+// Used on Android 11, which has no wallpaper colours. Surfaces are near neutral so photos stand out.
 private val Light = lightColorScheme(
     primary = Color(0xFF0F5C4D), onPrimary = Color.White,
     primaryContainer = Color(0xFFCFEBE2), onPrimaryContainer = Color(0xFF05382E),
@@ -35,6 +40,22 @@ private val Dark = darkColorScheme(
     outline = Color(0xFF87918C), outlineVariant = Color(0xFF39423E),
 )
 
+/** Material You: colours follow the phone's wallpaper from Android 12 on. */
 @Composable
-fun GalleryTheme(content: @Composable () -> Unit) =
-    MaterialTheme(colorScheme = if (isSystemInDarkTheme()) Dark else Light, content = content)
+fun GalleryTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
+    val context = LocalContext.current
+    val colors = when {
+        Build.VERSION.SDK_INT >= 31 -> if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+        dark -> Dark
+        else -> Light
+    }
+    MaterialTheme(colorScheme = colors, content = content)
+}
+
+/** Material's standard motion: quick to start, gentle to stop. */
+object Motion {
+    val Standard = CubicBezierEasing(0.2f, 0f, 0f, 1f)
+    val Enter = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)
+    val Exit = CubicBezierEasing(0.3f, 0f, 0.8f, 0.15f)
+    const val MEDIUM = 300
+}

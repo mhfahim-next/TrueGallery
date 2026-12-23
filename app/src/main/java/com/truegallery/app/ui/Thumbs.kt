@@ -20,15 +20,20 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
+/** Copies the pixels to the GPU now, on this background thread, instead of in the middle of a scroll. */
+private fun Bitmap.onGpu(): Bitmap = copy(Bitmap.Config.HARDWARE, false) ?: this
+
 /** Small picture for grids. Android keeps these ready-made, so they load far faster than the photo. */
-data class Thumb(val uri: Uri, val modified: Long)
+data class Thumb(val uri: Uri, val modified: Long) {
+    val cacheKey get() = "thumb:$uri:$modified"
+}
 
 val Photo.thumb get() = Thumb(uri, modified)
 
 class ThumbFetcher(private val data: Thumb, private val options: Options) : Fetcher {
     override suspend fun fetch(): FetchResult = withContext(Dispatchers.IO) {
         val bitmap = options.context.contentResolver.loadThumbnail(data.uri, Size(512, 512), null)
-        ImageFetchResult(bitmap.asImage(), isSampled = true, dataSource = DataSource.DISK)
+        ImageFetchResult(bitmap.onGpu().asImage(), isSampled = true, dataSource = DataSource.DISK)
     }
 
     class Factory : Fetcher.Factory<Thumb> {
@@ -36,7 +41,7 @@ class ThumbFetcher(private val data: Thumb, private val options: Options) : Fetc
     }
 
     class Key : Keyer<Thumb> {
-        override fun key(data: Thumb, options: Options) = "thumb:${data.uri}:${data.modified}"
+        override fun key(data: Thumb, options: Options) = data.cacheKey
     }
 }
 
@@ -55,7 +60,7 @@ class FaceThumbFetcher(private val data: FaceThumb, private val options: Options
         val y = ((f.top + f.bottom) / 2 * h - side / 2f).roundToInt().coerceIn(0, h - side)
         val crop = Rect(x, y, x + side, y + side)
         val out = Bitmap.createBitmap(photo, crop.left, crop.top, crop.width(), crop.height())
-        ImageFetchResult(out.asImage(), isSampled = true, dataSource = DataSource.DISK)
+        ImageFetchResult(out.onGpu().asImage(), isSampled = true, dataSource = DataSource.DISK)
     }
 
     class Factory : Fetcher.Factory<FaceThumb> {

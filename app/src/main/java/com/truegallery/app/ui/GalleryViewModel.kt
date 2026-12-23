@@ -85,7 +85,7 @@ class GalleryViewModel(application: Application) : AndroidViewModel(application)
                     byPhoto, FaceThumb(photoById.getValue(best.photoId).thumb, best),
                 )
             }.sortedWith(compareBy<PersonUi> { it.name == null }.thenByDescending { it.photos.size })
-        }.conflate().onEach { delay(200.milliseconds) } // a scan changes this many times a second
+        }.conflate().onEach { delay(400.milliseconds) } // a scan changes this many times a second
             .flowOn(Dispatchers.Default).keep(emptyList())
 
     val searchText = MutableStateFlow("")

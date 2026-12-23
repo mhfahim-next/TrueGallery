@@ -1,0 +1,4 @@
+HSPLcom/truegallery/app/ui/**;->**(**)**
+HSPLcom/truegallery/app/data/**;->**(**)**
+HSPLcom/truegallery/app/*;->**(**)**
+Lcom/truegallery/app/**;

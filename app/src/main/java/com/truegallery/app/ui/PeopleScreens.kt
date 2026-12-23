@@ -150,7 +150,7 @@ private fun PersonTile(person: PersonUi, onClick: () -> Unit) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PersonScreen(vm: GalleryViewModel, personId: Long, onBack: () -> Unit, onOpen: (Photo) -> Unit, onMerged: (Long) -> Unit) {
+fun PersonScreen(vm: GalleryViewModel, personId: Long, onBack: () -> Unit, onOpen: (Photo, GridHandle) -> Unit, onMerged: (Long) -> Unit) {
     val people by vm.people.collectAsStateWithLifecycle()
     val columns by vm.columns.collectAsStateWithLifecycle()
     val person = people.find { it.id == personId }
@@ -159,7 +159,7 @@ fun PersonScreen(vm: GalleryViewModel, personId: Long, onBack: () -> Unit, onOpe
     var naming by remember { mutableStateOf(false) }
     var picking by remember { mutableStateOf(false) }
     var mergeInto by remember { mutableStateOf<PersonUi?>(null) }
-    BackHandler(selected.isNotEmpty()) { selected = emptySet() }
+    BackHandler(selected.isNotEmpty() && LocalInFront.current) { selected = emptySet() }
 
     Scaffold(
         topBar = {

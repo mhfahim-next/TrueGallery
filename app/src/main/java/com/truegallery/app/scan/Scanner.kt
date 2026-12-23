@@ -1,7 +1,9 @@
 package com.truegallery.app.scan
 
 import android.content.Context
+import android.os.Process
 import android.util.Log
+import com.truegallery.app.Interaction
 import com.truegallery.app.Settings
 import com.truegallery.app.data.Access
 import com.truegallery.app.data.GalleryDao
@@ -15,9 +17,11 @@ import com.truegallery.app.ml.Images
 import com.truegallery.app.ml.Vec
 import com.truegallery.app.people.PeopleRepository
 import java.io.IOException
+import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -42,7 +46,18 @@ class Scanner(
     /** Null while nothing is being scanned. */
     val progress: StateFlow<ScanProgress?> = _progress.asStateFlow()
 
-    suspend fun run() = withContext(Dispatchers.Default) {
+    /**
+     * Low priority, so drawing the screen always goes first. The model's own worker threads are
+     * started from this one and inherit that.
+     */
+    private val background = Executors.newSingleThreadExecutor { task ->
+        Thread({
+            Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND)
+            task.run()
+        }, "photo-scan")
+    }.asCoroutineDispatcher()
+
+    suspend fun run() = withContext(background) {
         if (!running.tryLock()) return@withContext
         try {
             markMissing()
@@ -68,6 +83,7 @@ class Scanner(
             (if (withFaces) FaceEngine(context) else null).use { faces ->
                 pending.forEachIndexed { i, photo ->
                     coroutineContext.ensureActive()
+                    Interaction.awaitQuiet()
                     if (settings.faces.value != withFaces) return true // start over with the new setting
                     try {
                         scan(photo, known[photo.id], clip, faces, ++stamp)
@@ -94,7 +110,7 @@ class Scanner(
         val unchanged = state != null && state.modified == photo.modified
         val oldClip = if (unchanged) dao.clip(photo.id) else null
         val bitmap = try {
-            withContext(Dispatchers.IO) { Images.decode(context.contentResolver, photo.uri, MAX_SIDE) }
+            Images.decode(context.contentResolver, photo.uri, MAX_SIDE)
         } catch (e: IOException) {
             Log.w(TAG, "Unreadable image", e)
             null // recorded as done below, so a broken file is not retried on every scan

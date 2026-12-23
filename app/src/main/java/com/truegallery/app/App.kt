@@ -5,7 +5,6 @@ import androidx.room.Room
 import coil3.ImageLoader
 import coil3.PlatformContext
 import coil3.SingletonImageLoader
-import coil3.request.crossfade
 import com.truegallery.app.data.GalleryDb
 import com.truegallery.app.data.MediaRepository
 import com.truegallery.app.people.PeopleRepository
@@ -35,6 +34,5 @@ class App : Application(), SingletonImageLoader.Factory {
                 add(FaceThumbFetcher.Key())
             }
             .diskCache(null) // everything is already on this phone
-            .crossfade(120)
             .build()
 }

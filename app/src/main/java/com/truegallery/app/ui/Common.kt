@@ -62,7 +62,7 @@ fun SelectionBar(
     val trash = rememberTrash { onSelected(emptySet()) }
     val chosen = remember(photos, selected) { photos.filter { it.id in selected } }
     TopAppBar(
-        title = { Text(stringResource(R.string.selected, selected.size)) },
+        title = { Text(stringResource(R.string.selected_count, selected.size)) },
         navigationIcon = {
             IconButton({ onSelected(emptySet()) }) { Icon(Icons.Filled.Close, stringResource(R.string.close)) }
         },

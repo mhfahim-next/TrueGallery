@@ -61,7 +61,7 @@ import com.truegallery.app.search.Query
 @Composable
 fun SearchScreen(
     vm: GalleryViewModel, outer: PaddingValues,
-    onOpen: (Photo) -> Unit, onPerson: (Long) -> Unit, onFolder: (Long) -> Unit,
+    onOpen: (Photo, GridHandle) -> Unit, onPerson: (Long) -> Unit, onFolder: (Long) -> Unit,
 ) {
     val text by vm.searchText.collectAsStateWithLifecycle()
     val result by vm.search.collectAsStateWithLifecycle()
@@ -69,8 +69,8 @@ fun SearchScreen(
     val progress by vm.progress.collectAsStateWithLifecycle()
     var selected by remember(text) { mutableStateOf(emptySet<Long>()) }
     val focus = LocalFocusManager.current
-    BackHandler(text.isNotEmpty()) { vm.searchText.value = "" }
-    BackHandler(selected.isNotEmpty()) { selected = emptySet() }
+    BackHandler(text.isNotEmpty() && LocalInFront.current) { vm.searchText.value = "" }
+    BackHandler(selected.isNotEmpty() && LocalInFront.current) { selected = emptySet() }
 
     Scaffold(
         topBar = {
@@ -120,7 +120,7 @@ fun SearchScreen(
             }
             else -> PhotoGrid(
                 r.photos, columns, vm::setColumns, selected, { selected = it },
-                onOpen = { focus.clearFocus(); onOpen(it) },
+                onOpen = { photo, grid -> focus.clearFocus(); onOpen(photo, grid) },
                 byDate = false, padding = padding, header = { ResultHeader(r, onPerson, onFolder) },
             )
         }
